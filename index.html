@@ -1,0 +1,1493 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Val- AI school system — Futuristic</title>
+
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+  /* ===== Theme variables ===== */
+  :root{
+    --bg-1: #070717;
+    --bg-2: #0f1222;
+    --panel: rgba(255,255,255,0.03);
+    --glass: rgba(255,255,255,0.04);
+    --text: #e9eef8;
+    --muted: #9aa7c1;
+    --gold: #ffd45a;       /* neon gold */
+    --gold-strong: #ffdf6a;
+    --accent: #48e6ff;     /* small cyan accent */
+    --radius: 14px;
+    --mono: "Orbitron", monospace;
+    --ui: "Poppins", system-ui, sans-serif;
+  }
+
+  /* ===== Light Mode Theme ===== */
+  body.light-mode{
+    --bg-1: #f4f7fc;
+    --bg-2: #ffffff;
+    --panel: rgba(0,0,0,0.02);
+    --glass: rgba(0,0,0,0.04);
+    --text: #1a202c;
+    --muted: #5a6782;
+    --gold: #c59824;
+    --gold-strong: #b58913;
+    --accent: #00a9c7;
+  }
+
+  /* ===== Page reset ===== */
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family:var(--ui);
+    color:var(--text);
+    background:linear-gradient(180deg,var(--bg-1),var(--bg-2));
+    overflow-x:hidden;
+  }
+
+  /* animated particle canvas (full-screen, behind UI) */
+  #bgCanvas{
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+    mix-blend-mode:screen; opacity:0.55;
+  }
+  body.light-mode #bgCanvas{
+    mix-blend-mode: multiply;
+    opacity: 0.4;
+  }
+
+  /* central container */
+  .wrap{
+    position:relative;
+    z-index:1;
+    max-width:1200px;
+    margin:28px auto;
+    padding:28px;
+  }
+
+  /* header / nav */
+  header.site{
+    display:flex; align-items:center; gap:18px;
+    padding:18px; border-radius:12px;
+    background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);
+    border:1px solid var(--glass);
+    backdrop-filter: blur(6px);
+    box-shadow: 0 10px 40px rgba(2,6,23,0.6);
+  }
+
+  .brand{
+    display:flex; align-items:center; gap:12px; text-decoration:none; color:var(--text);
+  }
+  .logo{
+    width:56px; height:56px; border-radius:12px;
+    display:flex; align-items:center; justify-content:center;
+    background: linear-gradient(135deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+    border:1px solid rgba(255,255,255,0.02);
+    box-shadow:0 6px 18px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.02);
+  }
+  .logo .mark{font-family:var(--mono);color:var(--gold);font-weight:700}
+
+  .brand .title{font-weight:700; font-size:18px; letter-spacing:0.2px}
+  .brand .sub{font-size:12px;color:var(--muted); margin-top:2px}
+
+  nav.topNav{margin-left:auto; display:flex; gap:8px; align-items:center}
+  nav.topNav a{
+    color:var(--muted); text-decoration:none; padding:8px 10px; border-radius:10px; font-weight:600;
+    font-size: 14px;
+    transition: all .22s ease;
+  }
+  nav.topNav a:hover{ color:var(--gold); transform:translateY(-3px); box-shadow:0 6px 24px rgba(255,212,90,0.06) }
+  nav.topNav a.active{ color:var(--gold); box-shadow: 0 8px 30px rgba(255,212,90,0.08) }
+
+  body.light-mode nav.topNav a:hover{ box-shadow:0 6px 24px rgba(0,0,0,0.06) }
+  body.light-mode nav.topNav a.active{ box-shadow: 0 8px 30px rgba(0,0,0,0.08) }
+
+
+  /* main panels */
+  .panel{
+    margin-top:18px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    padding:22px;
+    border-radius:var(--radius);
+    border:1px solid var(--glass);
+    box-shadow: 0 14px 40px rgba(0,0,0,0.6);
+    backdrop-filter: blur(6px);
+  }
+
+  /* layout grid for dashboard content */
+  .grid{display:grid; gap:16px}
+  .grid.cols-3{grid-template-columns:repeat(3,1fr)}
+  .grid.cols-2{grid-template-columns:2fr 1fr}
+  .center{text-align:center}
+
+  h1,h2{font-family:var(--mono); color:var(--gold-strong); margin:0 0 10px}
+  h3{color:var(--gold); margin:0 0 8px}
+  p.lead{color:var(--muted); margin:0 0 12px}
+
+  /* forms */
+  .form{
+    background:rgba(255,255,255,0.02);
+    padding:14px; border-radius:10px; border:1px solid var(--glass);
+  }
+  label{display:block;color:var(--muted); font-size:13px; margin-bottom:6px}
+  input[type="text"],input[type="email"],input[type="password"],input[type="number"],select{
+    width:100%; padding:10px 12px; border-radius:8px; border:none; background:rgba(0,0,0,0.4); color:var(--text);
+    margin-bottom:12px; outline: none; box-shadow: inset 0 1px 0 rgba(255,255,255,0.01); border: 1px solid transparent;
+  }
+  input:focus, textarea:focus {
+    border-color: var(--gold);
+  }
+  body.light-mode input[type="text"],body.light-mode input[type="email"],body.light-mode input[type="password"],body.light-mode input[type="number"],body.light-mode select{
+    background: rgba(0,0,0,0.04);
+    border: 1px solid rgba(0,0,0,0.05);
+  }
+  body.light-mode input:focus, body.light-mode textarea:focus {
+    border-color: var(--gold);
+  }
+
+
+  .btn{
+    display:inline-flex; align-items:center; gap:10px;
+    background: linear-gradient(90deg, var(--gold), var(--gold-strong)) !important;
+    color:#081018; padding:10px 14px; border-radius:10px; text-decoration:none; border:none; font-weight:700; cursor:pointer;
+    box-shadow: 0 10px 30px rgba(255,212,90,0.08);
+    transition: transform .18s ease, box-shadow .18s ease;
+  }
+  .btn:hover{ transform:translateY(-4px); box-shadow: 0 18px 40px rgba(255,212,90,0.12) }
+
+  .ghost{ background: transparent; color:var(--text); border:1px solid rgba(255,255,255,0.04); box-shadow:none }
+  body.light-mode .ghost{
+    background: transparent !important;
+    color: var(--text) !important;
+    border-color: rgba(0,0,0,0.1);
+  }
+  /* cards (dashboard) */
+  .card{
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border-radius:12px; padding:18px; text-align:center; border:1px solid var(--glass); cursor:pointer;
+    transition: transform .16s ease, box-shadow .16s ease, background .16s;
+  }
+  .card:hover{ transform: translateY(-6px); background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.015)); box-shadow:0 18px 50px rgba(0,0,0,0.6) }
+  .card .icon{font-size:28px; margin-bottom:8px; color:var(--gold-strong)}
+  body.light-mode .card:hover{
+    box-shadow:0 18px 50px rgba(0,0,0,0.1);
+  }
+
+
+  /* table (grading) */
+  table{ width:100%; border-collapse:collapse; margin-top:12px; font-size:14px; color:var(--muted) }
+  th, td{ padding:10px; border-bottom:1px solid rgba(255,255,255,0.03); text-align:center }
+  th{ color:var(--gold); font-weight:700 }
+
+  /* output box */
+  .output{
+    background:linear-gradient(180deg, rgba(255,255,255,0.01), transparent);
+    border-left:4px solid var(--gold); padding:14px; border-radius:8px; color:var(--muted);
+    }
+
+    /* bar chart for accounting */
+    .chart-bar{ display:flex; align-items:center; margin-bottom:6px; font-size:13px; }
+    .chart-label{ width:120px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .chart-value{ width:80px; text-align:right; font-weight:600; color:var(--text); }
+    .bar-wrap{ flex:1; background:rgba(0,0,0,0.3); border-radius:4px; height:12px; }
+    .bar{ height:100%; background:linear-gradient(90deg, var(--gold), var(--accent)); border-radius:4px;
+      width:0; transition: width 1.5s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+    body.light-mode .bar-wrap{
+      background: rgba(0,0,0,0.1);
+    }
+    .loss{
+      color: #ff8a8a;
+  }
+
+  /* small helpers */
+  .muted{ color:var(--muted) }
+  .small{ font-size:13px; color:var(--muted) }
+  .right{ text-align:right }
+
+  footer.site{ margin-top:20px; color:var(--muted); text-align:center; font-size:13px }
+
+  /* responsive */
+  @media(max-width:980px){
+    .grid.cols-3{grid-template-columns:1fr}
+    .grid.cols-2{grid-template-columns:1fr}
+    header.site{ flex-direction:column; gap:12px; align-items:flex-start }
+    nav.topNav{ margin-left:0 }
+  }
+</style>
+</head>
+<body>
+  <!-- animated canvas background -->
+  <canvas id="bgCanvas"></canvas>
+
+  <div class="wrap">
+    <!-- header -->
+    <header class="site">
+      <a class="brand" style="text-decoration:none">
+        <div class="logo"><div class="mark">VA</div></div>
+        <div>
+          <div class="title">Val- AI school system</div>
+          <div class="sub small">Futuristic AI tools for schools</div>
+        </div>
+      </a>
+
+      <nav class="topNav" aria-label="Main navigation">
+        <a href="#" data-show="login" class="active">Login</a>
+        <a href="#" data-show="signup">Sign up</a>
+        <a href="#" data-show="dashboard">Dashboard</a>
+        <a href="#" data-show="accounting">Accounting</a>
+        <a href="#" data-show="grading">Grading</a>
+        <a href="#" data-show="lessons">Lessons</a>
+        <a href="#" data-show="exams">Exams</a>
+        <a href="#" data-show="tutoring-assistant">Tutoring AI</a>
+        <a href="#" data-show="saved-lessons">Saved Lessons</a>
+        <a href="#" data-show="saved-exams">Saved Exams</a>
+        <button id="themeToggle" class="btn ghost" style="padding: 8px 12px; margin-left: 12px;">☀️</button>
+      </nav>
+    </header>
+
+    <!-- ===== LOGIN / SIGNUP / DASHBOARD + TOOLS (single-file multi-section) ===== -->
+    <main>
+
+      <!-- LOGIN -->
+      <section id="login" class="panel" data-section>
+        <div class="grid cols-2">
+          <div>
+            <h1>Welcome back</h1>
+            <p class="lead">Sign in to access AI Accounting, Grading, Lesson & Exam generators.</p>
+            <div class="form" style="max-width:520px">
+              <label>Email</label>
+              <input id="loginEmail" type="email" placeholder="teacher@school.edu" />
+              <label>Password</label>
+              <input id="loginPassword" type="password" placeholder="••••••••" />
+              <div style="display:flex;gap:10px;align-items:center">
+                <button class="btn" id="btnLogin">Sign In</button>
+                <button class="btn ghost" id="btnToSignup">Create account</button>
+              </div>
+              <div id="loginMsg" class="small" style="margin-top:10px;color:var(--gold)"></div>
+            </div>
+          </div>
+
+          <div class="center">
+            <div style="max-width:360px;margin:auto">
+              <h3 class="muted">First time here?</h3>
+              <p class="small muted">Create an account to save generated lessons, exams and to manage grading within your browser.</p>
+              <div style="height:12px"></div>
+              <div class="card">
+                <div style="font-size:24px;color:var(--gold)">🔐 Secure (demo)</div>
+                <p class="small muted">Local accounts stored in your browser (easy to migrate to a backend later).</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SIGN UP -->
+      <section id="signup" class="panel" data-section hidden>
+        <div class="grid cols-2">
+          <div>
+            <h1>Create account</h1>
+            <p class="lead">Teachers may create a free account. For production, use a secure backend with hashing.</p>
+            <div class="form" style="max-width:520px">
+              <label>Full name</label>
+              <input id="suName" type="text" placeholder="Jane Doe" />
+              <label>Email</label>
+              <input id="suEmail" type="email" placeholder="teacher@school.edu" />
+              <label>Password</label>
+              <input id="suPass" type="password" placeholder="Create a secure password" />
+              <div style="display:flex;gap:10px">
+                <button class="btn" id="btnSignup">Create account</button>
+                <button class="btn ghost" id="btnToLogin">Back to login</button>
+              </div>
+              <div id="signupMsg" class="small" style="margin-top:10px;color:var(--gold)"></div>
+            </div>
+          </div>
+
+          <div class="center">
+            <div class="card">
+              <h3 class="muted">Why create an account?</h3>
+              <ul style="text-align:left;color:var(--muted);padding-left:18px;margin-top:8px">
+                <li>Save and manage generated lessons/exams (local)</li>
+                <li>Manage class grading and export results</li>
+                <li>Access tools from a single dashboard</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- DASHBOARD -->
+      <section id="dashboard" class="panel" data-section hidden>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+          <div>
+            <h1 id="dashWelcome">Welcome</h1>
+            <p class="small muted" id="dashSub">Select a tool below</p>
+          </div>
+          <div class="right">
+            <button class="btn ghost" id="btnProfile">Profile</button>
+            <button class="btn" id="btnLogout">Logout</button>
+          </div>
+        </div>
+
+        <div class="grid cols-3" style="margin-top:18px">
+          <div class="card" data-goto="accounting"><div class="icon">🧾</div><h3>AI Accounting</h3><p class="small muted">Analyze income/expenses and get quick suggestions.</p></div>
+          <div class="card" data-goto="grading"><div class="icon">🧮</div><h3>Grading System</h3><p class="small muted">Add students, upload CSV, auto-grade & rank.</p></div>
+          <div class="card" data-goto="lessons"><div class="icon">📘</div><h3>Lesson Generator</h3><p class="small muted">Syllabus-aware lesson plans — mock AI output.</p></div>
+          <div class="card" data-goto="exams"><div class="icon">🧠</div><h3>Exam Generator</h3><p class="small muted">Create sample exam papers & question banks.</p></div>
+          <div class="card" data-goto="dashboard" style="opacity:0.85"><div class="icon">⚙️</div><h3>Account</h3><p class="small muted">View profile and session info.</p></div>
+        </div>
+      </section>
+
+      <!-- ACCOUNTING -->
+      <section id="accounting" class="panel" data-section hidden>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div><h1>AI Accounting</h1><p class="small muted">Upload transactions CSV or use demo summary.</p></div>
+          <div class="small muted">Logged as: <span id="acctUser">—</span></div>
+        </div>
+
+        <div class="grid cols-2" style="margin-top:12px">
+          <div>
+            <div class="form">
+              <label>Upload transactions CSV (Date,Type,Amount,Category)</label>
+              <input id="acctFile" type="file" accept=".csv" />
+              <div style="display:flex;gap:10px">
+                <button class="btn" id="acctAnalyze">Analyze CSV</button>
+                <button class="btn ghost" id="acctDemo">Use Demo Summary</button>
+              </div>
+            </div>
+            <div class="output" id="acctOutput" style="margin-top:12px"></div>
+          </div>
+
+          <div>
+            <div class="card center">
+              <h3>Quick snapshot</h3>
+              <div style="font-size:18px;font-weight:800;color:var(--gold);margin-top:8px">GHS 24,350</div>
+              <div class="small muted">Fees collected (sample)</div>
+              <div style="height:12px"></div>
+              <div class="small muted">Outstanding: GHS 4,200</div>
+            </div>
+            <div class="card" style="margin-top:12px">
+              <h4 class="small muted">Recommendations (mock)</h4>
+              <ul style="color:var(--muted);padding-left:18px;margin-top:8px">
+                <li>Send automated reminders to overdue parents</li>
+                <li>Review transport costs — potential 8–12% saving</li>
+                <li>Schedule monthly reconciliation</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- GRADING -->
+      <section id="grading" class="panel" data-section hidden>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <h1>Grading System</h1>
+          <div class="small muted">Logged as: <span id="gradeUser">—</span></div>
+        </div>
+
+        <div class="form" style="margin-top:12px">
+          <div style="display:flex;gap:12px;flex-wrap:wrap">
+            <input id="gName" type="text" placeholder="Student name" style="flex:2" />
+            <input id="gClass" type="text" placeholder="Class (e.g. Basic 6)" style="flex:1" />
+            <input id="gExam" type="number" placeholder="Exam marks" style="width:110px" />
+            <input id="gMid" type="number" placeholder="Midterm marks" style="width:120px" />
+            <button class="btn" id="gAdd">Add</button>
+          </div>
+        </div>
+
+        <div class="form" style="margin-top:12px">
+          <label>Upload CSV (Name,Class,Exam Marks,Midterm Marks)</label>
+          <input id="gCsv" type="file" accept=".csv" />
+          <div style="display:flex;gap:10px;margin-top:8px">
+            <button class="btn" id="gUpload">Upload & Process</button>
+            <button class="btn ghost" id="gExport">Export CSV</button>
+            <button class="btn ghost" id="gClear">Clear</button>
+          </div>
+        </div>
+
+        <div class="output" style="margin-top:16px">
+          <table id="gTable">
+            <thead><tr><th>Name</th><th>Class</th><th>Exam</th><th>Midterm</th><th>Average</th><th>Grade</th><th>Position</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- LESSONS -->
+      <section id="lessons" class="panel" data-section hidden>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <h1>Lesson Generator</h1>
+          <div class="small muted">Logged as: <span id="lessonUser">—</span></div>
+        </div>
+
+        <div class="form" style="margin-top:12px;max-width:720px">
+          <label>Select class</label>
+          <select id="lessonClass">
+            <option value="">-- Select --</option>
+            <option>Basic 1</option><option>Basic 2</option><option>Basic 3</option>
+            <option>Basic 4</option><option>Basic 5</option><option>Basic 6</option>
+            <option>JHS 1</option><option>JHS 2</option><option>JHS 3</option>
+          </select>
+          <label>Topic</label>
+          <input id="lessonTopic" type="text" placeholder="e.g. Fractions, Photosynthesis" />
+          <label>Length (minutes)</label>
+          <input id="lessonLength" type="number" placeholder="e.g. 40" />
+          <label>Learning Level</label>
+          <input id="lessonLevel" type="text" placeholder="e.g. Beginner, Intermediate" />
+          <label>Curriculum Standards (Optional)</label>
+          <input id="lessonStandards" type="text" placeholder="e.g. GES B4.1.1.2" />
+          <label style="display:flex; align-items:center; gap:8px;">
+            <input id="lessonInteractive" type="checkbox" style="width:auto; margin:0;" />
+            Include interactive elements (quiz, prompt)
+          </label>
+          <div style="display:flex;gap:10px">
+            <button class="btn" id="lessonGen">Generate Lesson</button>
+            <button class="btn ghost" id="lessonSave">Save (local)</button>
+          </div>
+        </div>
+
+
+        <div id="lessonOut" class="output" style="margin-top:12px"></div>
+      </section>
+
+      <!-- EXAMS -->
+      <section id="exams" class="panel" data-section hidden>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <h1>Exam Generator</h1>
+          <div class="small muted">Logged as: <span id="examUser">—</span></div>
+        </div>
+
+        <div class="form" style="margin-top:12px;max-width:720px">
+          <label>Class</label>
+          <select id="examClass">
+            <option value="">-- Select --</option>
+            <option>Basic 1</option><option>Basic 2</option><option>Basic 3</option>
+            <option>Basic 4</option><option>Basic 5</option><option>Basic 6</option>
+            <option>JHS 1</option><option>JHS 2</option><option>JHS 3</option>
+          </select>
+          <label>Exam type</label>
+          <select id="examType">
+            <option value="">-- Type --</option>
+            <option>Midterm</option><option>Final Exam</option>
+          </select>
+          <label>Topic</label>
+          <input id="examTopic" type="text" placeholder="e.g. Fractions, Plant life" />
+          <label>Number of questions</label>
+          <input id="examCount" type="number" value="10" min="3" max="50" />
+          <label>Learning Level</label>
+          <input id="examLevel" type="text" placeholder="e.g. Grade-appropriate" />
+          <label>Curriculum Standards (Optional)</label>
+          <input id="examStandards" type="text" placeholder="e.g. GES JHS1.2.3.4" />
+          <div style="display:flex;gap:10px;margin-top:8px">
+            <button class="btn" id="examGen">Generate Exam</button>
+            <button class="btn ghost" id="examSave">Save (local)</button>
+          </div>
+        </div>
+
+        <div id="examOut" class="output" style="margin-top:12px"></div>
+      </section>
+
+      <!-- SAVED LESSONS -->
+      <section id="saved-lessons" class="panel" data-section hidden>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <h1>Saved Lessons</h1>
+          <div class="small muted">Logged as: <span id="savedLessonUser">—</span></div>
+        </div>
+        <input type="text" id="searchSavedLessons" placeholder="Search saved lessons by keyword..." style="margin-top:12px; margin-bottom:12px;">
+        <div id="savedLessonsList" class="output" style="margin-top:12px">
+          <p class="small muted">No lessons saved yet.</p>
+        </div>
+      </section>
+
+      <!-- SAVED EXAMS -->
+      <section id="saved-exams" class="panel" data-section hidden>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <h1>Saved Exams</h1>
+          <div class="small muted">Logged as: <span id="savedExamUser">—</span></div>
+        </div>
+        <input type="text" id="searchSavedExams" placeholder="Search saved exams by keyword..." style="margin-top:12px; margin-bottom:12px;">
+        <div id="savedExamsList" class="output" style="margin-top:12px">
+          <p class="small muted">No exams saved yet.</p>
+        </div>
+      </section>
+
+
+
+      <!-- TUTORING ASSISTANT -->
+      <section id="tutoring-assistant" class="panel" data-section hidden>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <h1>AI Tutoring Assistant</h1>
+          <div class="small muted">Logged as: <span id="tutorUser">—</span></div>
+        </div>
+
+        <p class="lead">Ask me anything about your lessons, and I'll help you understand!</p>
+
+        <div class="form" style="margin-top:12px;max-width:720px">
+          <label>Current Topic (Optional, for better context)</label>
+          <input id="tutorTopic" type="text" placeholder="e.g., Photosynthesis, Algebra" />
+          <div id="chat-display" style="height:400px; overflow-y:auto; border:1px solid var(--glass); border-radius:8px; padding:15px; margin-bottom:15px; background:rgba(0,0,0,0.2);">
+            <p class="small muted center">Hello! I'm your AI tutor. How can I help you learn today?</p>
+          </div>
+          <div style="display:flex;gap:10px;">
+            <input id="tutorInput" type="text" placeholder="Ask a question..." style="flex-grow:1;" />
+            <button class="btn" id="tutorSend">Send</button>
+            <button class="btn ghost" id="tutorClear">Clear Chat</button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="site" style="display: flex; align-items: center; justify-content: center; gap: 15px; flex-wrap: wrap;">
+      <span>School Ai system</span>
+      <span>📞 0504587055</span>
+      <a href="mailto:vkangwongnuah@gmail.com" style="color: var(--muted); text-decoration: none;">📧 vkangwongnuah@gmail.com</a>
+    </footer>
+  </div>
+
+<script type="module">
+  // --- AI Configuration ---
+  // IMPORTANT: Replace with your own API key from Google AI Studio
+  const API_KEY = "AIzaSyDQ6hTtwRPsSpwgEfgtOoimQ79DjhpieRk"; // Replace with your actual API key
+  const genAI = new GoogleGenerativeAI(API_KEY);
+
+  // Simple markdown to HTML converter for AI response
+  function mdToHtml(text) {
+    return text
+      .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>') // Bold
+      .replace(/\*(.*?)\*/g, '<em>$1</em>') // Italic
+      .replace(/^(#{1,3})\s*(.*)/gm, (match, hashes, content) => { // Headings
+        const level = hashes.length;
+        return `<h${level+2}>${content}</h${level+2}>`;
+      })
+      .replace(/^- (.*)/gm, '<li>$1</li>') // List items
+      .replace(/\n/g, '<br>'); // Newlines
+  }
+
+  import { GoogleGenerativeAI } from "https://esm.run/@google/generative-ai";
+
+  /* =========================
+     Background particles canvas
+     ========================= */
+  (() => {
+    const canvas = document.getElementById('bgCanvas');
+    const ctx = canvas.getContext('2d');
+    let w = canvas.width = innerWidth;
+    let h = canvas.height = innerHeight;
+    const particles = [];
+    const count = Math.round((w*h)/90000); // density responsive
+
+    function rand(min,max){ return Math.random()*(max-min)+min; }
+
+    function init(){
+      particles.length = 0;
+      for(let i=0;i<count;i++){
+        particles.push({
+          x: rand(0,w),
+          y: rand(0,h),
+          vx: rand(-0.15,0.15),
+          vy: rand(-0.05,0.15),
+          r: rand(0.6,2.2),
+          glow: rand(0.2,0.9)
+        });
+      }
+    }
+
+    function resize(){
+      w = canvas.width = innerWidth;
+      h = canvas.height = innerHeight;
+      init();
+    }
+    addEventListener('resize', resize);
+
+    function draw(){
+      ctx.clearRect(0,0,w,h);
+      // subtle background gradient overlay
+      const g = ctx.createLinearGradient(0,0,w,h);
+      g.addColorStop(0, 'rgba(255,220,120,0.02)');
+      g.addColorStop(1, 'rgba(0,0,0,0.02)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0,0,w,h);
+
+      // draw particles
+      for(const p of particles){
+        p.x += p.vx;
+        p.y += p.vy;
+        if(p.x<0) p.x = w;
+        if(p.x>w) p.x = 0;
+        if(p.y<0) p.y = h;
+        if(p.y>h) p.y = 0;
+
+        const grd = ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r*6);
+        grd.addColorStop(0, `rgba(255,220,120,${0.12*p.glow})`);
+        grd.addColorStop(1, `rgba(255,220,120,0)`);
+        ctx.fillStyle = grd;
+        ctx.beginPath();
+        ctx.arc(p.x,p.y,p.r*3,0,Math.PI*2);
+        ctx.fill();
+      }
+
+      requestAnimationFrame(draw);
+    }
+
+    init(); draw();
+  })();
+
+  /* =========================
+     Theme Toggle
+     ========================= */
+  const themeToggleBtn = document.getElementById('themeToggle');
+  const body = document.body;
+
+  function applyTheme(theme) {
+    if (theme === 'light') {
+      body.classList.add('light-mode');
+      themeToggleBtn.innerHTML = '🌙'; // Set icon to moon
+    } else {
+      body.classList.remove('light-mode');
+      themeToggleBtn.innerHTML = '☀️'; // Set icon to sun
+    }
+  }
+
+  themeToggleBtn.addEventListener('click', () => {
+    const isLight = body.classList.contains('light-mode');
+    const newTheme = isLight ? 'dark' : 'light';
+    localStorage.setItem('va_theme', newTheme);
+    applyTheme(newTheme);
+  });
+
+  // On page load, apply the saved theme
+  applyTheme(localStorage.getItem('va_theme') || 'dark');
+
+  /* =========================
+     Simple local auth & helpers
+     ========================= */
+  // users stored in localStorage key 'va_users' as array of objects {name,email,password}
+  function getUsers(){ return JSON.parse(localStorage.getItem('va_users') || '[]'); }
+  function saveUsers(u){ localStorage.setItem('va_users', JSON.stringify(u)); }
+  function setCurrent(email){ localStorage.setItem('va_current', email); }
+  function getCurrent(){ return localStorage.getItem('va_current'); }
+  function clearCurrent(){ localStorage.removeItem('va_current'); }
+  function getCurrentUserEmail(){ return localStorage.getItem('va_current'); }
+
+  // signup
+  document.getElementById('btnSignup').addEventListener('click', ()=>{
+    const name = document.getElementById('suName').value.trim();
+    const email = document.getElementById('suEmail').value.trim().toLowerCase();
+    const pass = document.getElementById('suPass').value;
+    const msg = document.getElementById('signupMsg');
+    msg.textContent = '';
+    if(!name||!email||!pass){ msg.textContent = 'Fill all fields.'; return; }
+    const users = getUsers();
+    if(users.some(u=>u.email===email)){ msg.textContent='Email already registered.'; return; }
+    users.push({name,email,password:pass});
+    saveUsers(users);
+    msg.textContent = 'Account created. Redirecting to login…';
+    setTimeout(()=> showSection('login'), 900);
+  });
+
+  // goto signup/login quickly
+  document.getElementById('btnToSignup').addEventListener('click', ()=> showSection('signup'));
+  document.getElementById('btnToLogin').addEventListener('click', ()=> showSection('login'));
+
+  // login
+  document.getElementById('btnLogin').addEventListener('click', ()=>{
+    const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+    const pass = document.getElementById('loginPassword').value;
+    const msg = document.getElementById('loginMsg');
+    msg.textContent = '';
+    if(!email||!pass){ msg.textContent = 'Missing fields.'; return; }
+    const users = getUsers();
+    const u = users.find(x=>x.email===email && x.password===pass);
+    if(!u){ msg.textContent = 'Invalid credentials.'; return; }
+    setCurrent(u.email);
+    populateUserInUI();
+    showSection('dashboard');
+  });
+
+  // logout
+  document.getElementById('btnLogout').addEventListener('click', ()=>{
+    clearCurrent();
+    showSection('login');
+  });
+
+  // nav links (top) and card quick-nav
+  document.querySelectorAll('[data-show]').forEach(a=>{
+    a.addEventListener('click', e=>{
+      e.preventDefault();
+      const target = a.getAttribute('data-show');
+      showSection(target);
+    });
+  });
+  document.querySelectorAll('[data-goto]').forEach(c=>{
+    c.addEventListener('click', ()=> showSection(c.getAttribute('data-goto')));
+  });
+
+  // show/hide sections
+  function showSection(id){
+    document.querySelectorAll('[data-section]').forEach(s=>{
+      if(s.id===id){ s.hidden=false; s.style.display='block'; } else { s.hidden=true; s.style.display='none'; }
+    });
+    // update nav active link
+    document.querySelectorAll('nav.topNav a').forEach(a=>{
+      a.classList.toggle('active', a.getAttribute('data-show')===id);
+    });
+    // if protected page, require login
+    if(['dashboard','accounting','grading','lessons','exams'].includes(id)){
+      const cur = getCurrent();
+      if(!cur){ alert('Please sign in first.'); showSection('login'); return; }
+    }
+  }
+
+  // on load: if logged in continue to dashboard
+  function populateUserInUI(){
+    const cur = getCurrent();
+    if(!cur) return;
+    const users = getUsers();
+    const u = users.find(x=>x.email===cur);
+    if(!u) return;
+    document.getElementById('dashWelcome').textContent = `Welcome, ${u.name}`;
+    document.getElementById('acctUser').textContent = u.name;
+    document.getElementById('gradeUser').textContent = u.name;
+    document.getElementById('lessonUser').textContent = u.name;
+    document.getElementById('examUser').textContent = u.name;
+    document.getElementById('tutorUser').textContent = u.name; // New: for tutoring assistant
+    document.getElementById('savedLessonUser').textContent = u.name;
+    document.getElementById('savedExamUser').textContent = u.name;
+    document.getElementById('dashSub').textContent = 'Choose a tool below or use the top navigation.';
+    // show dashboard tab active
+    document.querySelectorAll('nav.topNav a').forEach(a=> a.classList.toggle('active', a.getAttribute('data-show')==='dashboard'));
+  }
+  // restore session if present
+  if(getCurrent()) populateUserInUI();
+
+  // profile button (opens small prompt)
+  document.getElementById('btnProfile').addEventListener('click', ()=>{
+    const cur = getCurrent(); if(!cur){ alert('Not signed in'); return; }
+    const users = getUsers(); const u=users.find(x=>x.email===cur);
+    alert(`Profile\n\nName: ${u.name}\nEmail: ${u.email}\n\nNote: passwords are stored locally in this demo.`);
+  });
+
+  // initial view
+  showSection(getCurrent() ? 'dashboard' : 'login');
+
+  /* ==============
+     ACCOUNTING demo
+     ============== */
+  document.getElementById('acctDemo').addEventListener('click', ()=>{
+    const out = document.getElementById('acctOutput');
+    out.innerHTML = `<h3 class="muted">Quick Summary (sample)</h3>
+      <p><strong>Total income:</strong> GHS 95,400</p>
+      <p><strong>Total expenses:</strong> GHS 42,700</p>
+      <p><strong>Net:</strong> GHS 52,700</p>
+      <p class="small muted">AI suggestion: Review transport & printing costs — potential 10% saving.</p>`;
+  });
+
+  document.getElementById('acctAnalyze').addEventListener('click', ()=>{
+    const f = document.getElementById('acctFile').files[0];
+    const out = document.getElementById('acctOutput');
+    document.getElementById('acctInsights').hidden = true; // Hide insights on new analysis
+    if(!f){ out.innerHTML = '<p class="small muted">Upload a CSV or use the demo summary.</p>'; return; }
+    const reader = new FileReader();
+    reader.onload = e=>{
+      const text = e.target.result.replace(/\r/g,'').trim();
+      const rows = text.split('\n').filter(Boolean);
+      // parser expecting Date,Type,Amount,Category
+      let totalIncome=0, totalExpense=0;
+      const incomeCats = {}, expenseCats = {};
+      const expenseTransactions = []; // For advanced analysis
+
+      rows.forEach((r,i)=>{
+        // skip header if present (detect non-number in third column)
+        const cols = r.split(',').map(s=>s.trim());
+        if(i===0 && isNaN(parseFloat(cols[2]))) return;
+        const type = (cols[1]||'').toLowerCase();
+        const amount = parseFloat(cols[2])||0;
+        const category = cols[3] || 'Uncategorized';
+
+        if(type.includes('income')||type.includes('receiv')){
+          totalIncome += amount;
+          incomeCats[category] = (incomeCats[category] || 0) + amount;
+        } else {
+          totalExpense += amount;
+          expenseCats[category] = (expenseCats[category] || 0) + amount;
+          expenseTransactions.push({ date: cols[0], amount, category });
+        }
+      });
+
+      const net = totalIncome - totalExpense;
+      const netLabel = net >= 0 ? 'Net Profit' : 'Net Loss';
+      const netClass = net >= 0 ? '' : 'loss';
+
+      // Build the output HTML
+      let html = `<h3 class="muted">Financial Summary</h3>
+        <p><strong>Total Income:</strong> GHS ${totalIncome.toFixed(2)}</p>
+        <p><strong>Total Expenses:</strong> GHS ${totalExpense.toFixed(2)}</p>
+        <p><strong class="${netClass}">${netLabel}:</strong> <span class="${netClass}">GHS ${net.toFixed(2)}</span></p>
+        <hr style="border-color:var(--glass); margin: 12px 0;">`;
+
+      // Expense breakdown and chart
+      if(Object.keys(expenseCats).length > 0){
+        html += `<h3>Expense Breakdown</h3>`;
+        const sortedExpenses = Object.entries(expenseCats).sort((a,b) => b[1] - a[1]);
+
+        sortedExpenses.forEach(([cat, amt]) => {
+          const percentage = totalExpense > 0 ? (amt / totalExpense) * 100 : 0;
+          html += `<div class="chart-bar">
+            <div class="chart-label" title="${cat}">${cat}</div>
+            <div class="bar-wrap"><div class="bar" style="width:${percentage}%"></div></div>
+            <div class="chart-value">GHS ${amt.toFixed(2)}</div>
+          </div>`;
+        });
+      }
+
+      // --- NEW: Trigger Advanced AI Analysis ---
+      if (expenseTransactions.length > 0) {
+        getAdvancedAccountingInsights(expenseTransactions);
+      }
+
+      out.innerHTML = html;
+
+      // Trigger bar animations after they are in the DOM
+      setTimeout(() => {
+        document.querySelectorAll('#acctOutput .bar').forEach(bar => {
+          // This is a safer way to set width to avoid potential issues
+          const styleWidth = bar.getAttribute('style');
+          if (styleWidth.includes('width:')) {
+            bar.style.width = styleWidth.split('width:')[1].split(';')[0];
+          }
+        });
+      }, 100);
+    };
+    reader.readAsText(f);
+  });
+
+  async function getAdvancedAccountingInsights(transactions) {
+    const insightsPanel = document.getElementById('acctInsights');
+    const insightsOut = document.getElementById('acctInsightsOutput');
+    insightsPanel.hidden = false;
+    insightsOut.innerHTML = '<p class="small muted">🤖 Generating deeper financial insights...</p>';
+
+    const transactionSummary = JSON.stringify(transactions.slice(0, 50)); // Limit data sent
+
+    const prompt = `You are an expert financial analyst for a school. Analyze the following JSON data of expense transactions and provide a report with three sections:
+
+1.  **Predictive Budgeting:** Based on the spending patterns, provide a simple monthly expense forecast for the next quarter (3 months).
+2.  **Anomaly Detection:** Identify 1-2 transactions that appear unusually high or are outliers compared to other spending. Explain why they were flagged. If no anomalies are found, state that.
+3.  **Automated Categorization:** Review the transactions. For any items categorized as 'Uncategorized' or that seem miscategorized, suggest a more appropriate category.
+
+Format the entire response in markdown. Here is the transaction data:
+${transactionSummary}`;
+
+    try {
+      const model = genAI.getGenerativeModel({ model: "gemini-pro" });
+      const result = await model.generateContent(prompt);
+      const text = await result.response.text();
+      insightsOut.innerHTML = mdToHtml(text);
+    } catch (error) {
+      console.error("Advanced Accounting AI Error:", error);
+      insightsOut.innerHTML = `<p class="small muted" style="color:#ff8a8a;">Could not generate advanced insights.</p>`;
+    }
+  }
+
+  /* ==============
+     GRADING system
+     ============== */
+  let students = [];
+
+  function gradeFrom(avg){
+    if(avg>=80) return 'A';
+    if(avg>=70) return 'B';
+    if(avg>=60) return 'C';
+    if(avg>=50) return 'D';
+    return 'F';
+  }
+  function refreshGradeTable(){
+    const body = document.querySelector('#gTable tbody');
+    body.innerHTML = '';
+    // compute positions by avg desc
+    students.sort((a,b)=>b.avg - a.avg);
+    students.forEach((s,i)=>{
+      s.pos = i+1;
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${s.name}</td><td>${s.className}</td><td>${s.exam}</td><td>${s.mid}</td><td>${s.avg.toFixed(1)}</td><td>${s.grade}</td><td>${s.pos}</td>`;
+      body.appendChild(tr);
+    });
+  }
+
+    // Chart.js integration
+    const chartCanvas = document.getElementById('expenseChart').getContext('2d');
+    if (window.myExpenseChart) {
+        window.myExpenseChart.destroy(); // Destroy existing chart if it exists
+    }
+
+  document.getElementById('gAdd').addEventListener('click', ()=>{
+    const n = document.getElementById('gName').value.trim();
+    const c = document.getElementById('gClass').value.trim();
+    const ex = parseFloat(document.getElementById('gExam').value);
+    const mi = parseFloat(document.getElementById('gMid').value);
+    if(!n||!c||isNaN(ex)||isNaN(mi)){ alert('Please provide name, class, exam and midterm marks.'); return; }
+    const avg = (ex + mi)/2;
+    students.push({name:n, className:c, exam:ex, mid:mi, avg, grade:gradeFrom(avg)});
+    refreshGradeTable();
+    ['gName','gClass','gExam','gMid'].forEach(id=>document.getElementById(id).value='');
+  });
+
+  document.getElementById('gUpload').addEventListener('click', ()=>{
+    const f = document.getElementById('gCsv').files[0];
+    if(!f){ alert('Choose a CSV file'); return; }
+
+    // Add new buttons for analytics and feedback
+    document.getElementById('gAnalyticsBtn').style.display = 'inline-flex';
+    document.getElementById('gFeedbackBtn').style.display = 'inline-flex';
+
+    const reader = new FileReader();
+    reader.onload = e=>{
+      const text = e.target.result.replace(/\r/g,'').trim();
+      const lines = text.split('\n').filter(Boolean);
+      lines.forEach((ln, idx)=>{
+        const cols = ln.split(',').map(s=>s.trim());
+        // skip possible header if third col not number
+        if(idx===0 && isNaN(parseFloat(cols[2]))) return;
+        const [name, cls, exam, mid] = cols;
+        if(!name||!cls||!exam||!mid) return;
+        const ex = parseFloat(exam), mi = parseFloat(mid);
+        if(isNaN(ex) || isNaN(mi)) return;
+        const avg = (ex + mi)/2;
+        students.push({name, className:cls, exam:ex, mid:mi, avg, grade:gradeFrom(avg)});
+      });
+      refreshGradeTable();
+    };
+    reader.readAsText(f);
+  });
+
+  document.getElementById('gExport').addEventListener('click', ()=>{
+    if(students.length===0){ alert('No data to export'); return; }
+    const header = ['Name','Class','Exam','Midterm','Average','Grade','Position'].join(',');
+    const rows = students.map(s=> [s.name,s.className,s.exam,s.mid,s.avg.toFixed(1),s.grade,s.pos].join(','));
+    const csv = [header, ...rows].join('\n');
+    const blob = new Blob([csv], {type:'text/csv'}); const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = 'grades.csv'; a.click(); URL.revokeObjectURL(url);
+  });
+
+  document.getElementById('gClear').addEventListener('click', ()=>{
+    if(!confirm('Clear all students?')) return;
+    students = []; refreshGradeTable();
+  });
+
+  /* ==============
+     GRADING - AI FEEDBACK & ANALYTICS
+     ============== */
+  let performanceChartInstance;
+
+  // Event listener for the main analytics button
+  document.getElementById('gAnalyticsBtn').addEventListener('click', () => {
+    if (students.length === 0) {
+      alert('Please add or upload student data first to generate analytics.');
+      return;
+    }
+    showSection('grading-analytics');
+    generatePerformanceChart();
+    generateAIInsights();
+  });
+
+  // Event listener for the AI feedback button
+  document.getElementById('gFeedbackBtn').addEventListener('click', () => {
+    showSection('grading-feedback');
+  });
+
+  function generatePerformanceChart() {
+    const ctx = document.getElementById('performanceChart').getContext('2d');
+    if (performanceChartInstance) {
+      performanceChartInstance.destroy();
+    }
+
+    const classAvgMidterm = students.reduce((acc, s) => acc + s.mid, 0) / students.length;
+    const classAvgExam = students.reduce((acc, s) => acc + s.exam, 0) / students.length;
+
+    performanceChartInstance = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: ['Midterm Average', 'Exam Average'],
+        datasets: [{
+          label: 'Class Average Score',
+          data: [classAvgMidterm, classAvgExam],
+          backgroundColor: ['rgba(72, 230, 255, 0.6)', 'rgba(255, 212, 90, 0.6)'],
+          borderColor: ['rgba(72, 230, 255, 1)', 'rgba(255, 212, 90, 1)'],
+          borderWidth: 1
+        }]
+      },
+      options: {
+        scales: { y: { beginAtZero: true, max: 100 } },
+        plugins: { legend: { display: false } }
+      }
+    });
+  }
+
+  async function generateAIInsights() {
+    const insightsOut = document.getElementById('analyticsInsights');
+    insightsOut.innerHTML = `<p class="small muted">🤖 Analyzing performance data...</p>`;
+
+    const studentDataSummary = students.map(s => `Student ${s.pos} (${s.grade}) - Midterm: ${s.mid}, Exam: ${s.exam}`).join('; ');
+    const prompt = `As an expert educational analyst, review the following class performance data and provide 3-4 brief, actionable insights for the teacher. Identify any significant trends (e.g., improvement or decline from midterm to exam), point out the general performance distribution (e.g., 'most students are in the B-C range'), and suggest a potential area of focus. Data: ${studentDataSummary}`;
+
+    try {
+      const model = genAI.getGenerativeModel({ model: "gemini-pro" });
+      const result = await model.generateContent(prompt);
+      const text = await result.response.text();
+      insightsOut.innerHTML = mdToHtml(text);
+    } catch (error) {
+      console.error("AI Insights Error:", error);
+      insightsOut.innerHTML = `<p class="small muted" style="color:#ff8a8a;">Could not generate AI insights.</p>`;
+    }
+  }
+
+  document.getElementById('getAIFeedback').addEventListener('click', async () => {
+    const work = document.getElementById('writtenWork').value.trim();
+    const rubric = document.getElementById('gradingRubric').value.trim();
+    const out = document.getElementById('aiFeedbackOutput');
+
+    if (!work) {
+      out.innerHTML = `<p class="small muted">Please paste the student's written work.</p>`;
+      return;
+    }
+
+    out.innerHTML = `<p class="small muted">🤖 AI is reviewing the work... please wait.</p>`;
+    let prompt = `You are a helpful teaching assistant. Analyze the following student's written work. Provide constructive feedback on its strengths and areas for improvement, focusing on clarity, structure, and grammar.`;
+
+    if (rubric) {
+      prompt += `\n\nThen, grade the work based on this custom rubric:\n${rubric}\n\nProvide a score or evaluation for each rubric criterion and a final summary.`;
+    }
+
+    prompt += `\n\nHere is the student's work:\n\n---\n${work}\n---`;
+
+    try {
+      const model = genAI.getGenerativeModel({ model: "gemini-pro" });
+      const result = await model.generateContent(prompt);
+      out.innerHTML = mdToHtml(await result.response.text());
+    } catch (error) {
+      console.error("AI Feedback Error:", error);
+      out.innerHTML = `<p class="small muted" style="color:#ff8a8a;">An error occurred while generating feedback.</p>`;
+    }
+  });
+
+  /* ==============
+     LESSON generator (mock AI) + save locally
+     ============== */
+  // --- AI Configuration ---
+
+  document.getElementById('lessonGen').addEventListener('click', async ()=>{
+    const cls = document.getElementById('lessonClass').value;
+    const topic = document.getElementById('lessonTopic').value.trim();
+    const level = document.getElementById('lessonLevel').value;
+    const standards = document.getElementById('lessonStandards').value.trim();
+    const interactive = document.getElementById('lessonInteractive').checked;
+    const len = parseInt(document.getElementById('lessonLength').value) || 40;
+    const out = document.getElementById('lessonOut');
+    
+    if(!cls || !topic){ out.innerHTML = '<p class="small muted">Please select a class and enter a topic.</p>'; return; }
+
+    out.innerHTML = '<p class="small muted">🤖 Generating AI lesson plan... please wait.</p>';
+    try {
+      const model = genAI.getGenerativeModel({ model: "gemini-pro"});
+      let prompt = `Generate a detailed lesson plan for a '${cls}' class on the topic of '${topic}'.
+        The target learning level is: '${level}'.
+        The total lesson duration is ${len} minutes.
+        
+        Structure the plan with the following sections:
+        **Learning Objectives:** (2-3 clear objectives)
+        **Starter Activity:** (Engaging warm-up)
+        **Main Activities:** (Step-by-step instructional activities, including teacher and student roles)
+        **Plenary/Conclusion:** (A summary and check for understanding)
+        
+        Provide estimated timings for each section that add up to ${len} minutes. The tone should be professional and suitable for a school teacher.`;
+
+      if (standards) {
+        prompt += `\n\n**IMPORTANT**: The entire lesson plan MUST align with these curriculum standards: "${standards}"`;
+      }
+      if (interactive) {
+        prompt += `\n\nFinally, add a section called '**Interactive Elements**' that includes two multiple-choice quiz questions (with the correct answer indicated) and one open-ended discussion prompt related to the lesson.`;
+      }
+
+      const result = await model.generateContent(prompt);
+      const response = await result.response;
+      const text = response.text();
+      out.innerHTML = mdToHtml(text);
+    } catch (error) {
+      console.error("AI Generation Error:", error);
+      out.innerHTML = `<p class="small muted" style="color:#ff8a8a;">An error occurred while generating the lesson. Please check the console for details. Ensure your API key is correct.</p>`;
+    }
+  });
+
+  document.getElementById('lessonSave').addEventListener('click', ()=>{
+    const content = document.getElementById('lessonOut').innerHTML;
+    if(!content){ alert('Generate a lesson first'); return; }
+    const cur = getCurrentUserEmail();
+    if(!cur){ alert('Sign in to save'); return; }
+    const storageKey = `va_lessons_${cur}`;
+    const arr = JSON.parse(localStorage.getItem(storageKey) || '[]');
+    arr.push({id:Date.now(), html:content});
+    localStorage.setItem(storageKey, JSON.stringify(arr));
+    alert('Lesson saved locally.');
+  });
+
+  /* ==============
+     EXAM generator (mock AI) + save
+     ============== */
+  document.getElementById('examGen').addEventListener('click', async ()=>{
+    const cls = document.getElementById('examClass').value;
+    const type = document.getElementById('examType').value;
+    const level = document.getElementById('examLevel').value;
+    const standards = document.getElementById('examStandards').value.trim();
+    const topic = document.getElementById('examTopic').value.trim();
+    let count = parseInt(document.getElementById('examCount').value) || 10;
+    const out = document.getElementById('examOut');
+
+    if(!cls || !type || !topic){ out.innerHTML = '<p class="small muted">Select class, exam type and enter a topic.</p>'; return; }
+
+    out.innerHTML = '<p class="small muted">🤖 Generating AI exam questions... please wait.</p>';
+    try {
+      const model = genAI.getGenerativeModel({ model: "gemini-pro"});
+      let prompt = `Generate a sample exam paper for a '${cls}' class.
+        Exam Type: ${type}
+        Topic: ${topic}
+        Target Learning Level: ${level}
+        Number of Questions: ${count}
+
+        The questions should be appropriate for the specified class and learning level. Format the output clearly with numbered questions.
+        Include a mix of question types if appropriate (e.g., multiple choice, short answer). For multiple-choice questions, provide 3-4 options and indicate the correct answer.`;
+
+      if (standards) {
+        prompt += `\n\n**IMPORTANT**: All questions MUST align with and test the following curriculum standards: "${standards}"`;
+      }
+
+      const result = await model.generateContent(prompt);
+      const response = await result.response;
+      const text = response.text();
+      out.innerHTML = mdToHtml(text);
+    } catch (error) {
+      console.error("AI Exam Generation Error:", error);
+      out.innerHTML = `<p class="small muted" style="color:#ff8a8a;">An error occurred while generating the exam. Please check the console for details.</p>`;
+    }
+  });
+
+  document.getElementById('examSave').addEventListener('click', ()=>{
+    const content = document.getElementById('examOut').innerHTML;
+    if(!content){ alert('Generate an exam first'); return; }
+    const cur = getCurrentUserEmail();
+    if(!cur){ alert('Sign in to save'); return; }
+    const storageKey = `va_exams_${cur}`;
+    const arr = JSON.parse(localStorage.getItem(storageKey) || '[]');
+    arr.push({id:Date.now(), html:content});
+    localStorage.setItem(storageKey, JSON.stringify(arr));
+    alert('Exam saved locally.');
+  });
+
+  /* ==============
+     LOAD SAVED LESSONS/EXAMS
+     ============== */
+  function loadSavedContent(type, searchTerm = '') {
+    const cur = getCurrentUserEmail(); // searchTerm defaults to empty string
+    if (!cur) {
+      alert('Sign in to view saved content.');
+      return;
+    }
+
+    const storageKey = `va_${type}_${cur}`;
+    const savedContent = JSON.parse(localStorage.getItem(storageKey) || '[]');
+    const listElement = document.getElementById(`saved${type.charAt(0).toUpperCase() + type.slice(1)}List`);
+    const filteredContent = savedContent.filter(item =>
+      item.html.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+
+    if (filteredContent.length === 0) {
+      if (searchTerm) {
+        listElement.innerHTML = `<p class="small muted">No content found for "${searchTerm}".</p>`;
+      } else {
+      listElement.innerHTML = '<p class="small muted">No content saved yet.</p>';
+      }
+      return;
+    }
+
+    listElement.innerHTML = ''; // Clear existing content
+    filteredContent.forEach(item => {
+      const itemDiv = document.createElement('div');
+      itemDiv.style.background = 'rgba(255,255,255,0.03)';
+      itemDiv.style.border = '1px solid var(--glass)';
+      itemDiv.style.borderRadius = '12px';
+      itemDiv.style.padding = '12px';
+      itemDiv.style.marginBottom = '10px';
+
+      const header = document.createElement('div');
+      header.style.display = 'flex';
+      header.style.justifyContent = 'space-between';
+      header.style.alignItems = 'center';
+      header.style.marginBottom = '6px';
+
+      const title = document.createElement('h3');
+      title.style.fontSize = '16px';
+      title.style.margin = '0';
+      title.textContent = `${type.slice(0, -1)} on ${new Date(item.id).toLocaleDateString()}`;
+      header.appendChild(title);
+
+      const buttonGroup = document.createElement('div');
+
+      const editBtn = document.createElement('button');
+      editBtn.classList.add('btn', 'ghost', 'btn-edit');
+      editBtn.style.padding = '4px 8px';
+      editBtn.style.fontSize = '12px';
+      editBtn.textContent = 'Edit';
+      editBtn.setAttribute('data-id', item.id);
+      buttonGroup.appendChild(editBtn);
+
+      const deleteBtn = document.createElement('button');
+      deleteBtn.classList.add('btn', 'ghost', 'btn-delete');
+      deleteBtn.style.padding = '4px 8px';
+      deleteBtn.style.fontSize = '12px';
+      deleteBtn.textContent = 'Delete';
+      deleteBtn.setAttribute('data-id', item.id);
+      deleteBtn.setAttribute('data-type', type);
+      buttonGroup.appendChild(deleteBtn);
+
+      header.appendChild(buttonGroup);
+
+      itemDiv.appendChild(header);
+
+      const contentDiv = document.createElement('div');
+      // This will be our editable area
+      contentDiv.innerHTML = item.html;
+      itemDiv.appendChild(contentDiv);
+
+      listElement.appendChild(itemDiv);
+    });
+  }
+
+  // Load saved lessons and exams when the respective sections are shown
+  document.querySelector('a[data-show="saved-lessons"]').addEventListener('click', () => {
+    loadSavedContent('lessons');
+  });
+
+  document.querySelector('a[data-show="saved-exams"]').addEventListener('click', () => {
+    loadSavedContent('exams');
+  });
+
+  // Event listeners for the new search inputs
+  document.getElementById('searchSavedLessons').addEventListener('input', (e) => {
+    loadSavedContent('lessons', e.target.value);
+  });
+
+  document.getElementById('searchSavedExams').addEventListener('input', (e) => {
+    loadSavedContent('exams', e.target.value);
+  });
+
+  // Event delegation for delete buttons
+  document.addEventListener('click', (e) => { // This listener now handles both edit and delete
+    // --- EDIT/SAVE LOGIC ---
+    if (e.target.classList.contains('btn-edit')) {
+      const editBtn = e.target;
+      const contentDiv = editBtn.closest('.panel div').querySelector('div:last-child');
+
+      contentDiv.contentEditable = true;
+      contentDiv.style.outline = `1px solid var(--gold)`;
+      contentDiv.style.padding = '10px';
+      contentDiv.style.borderRadius = '8px';
+      contentDiv.focus();
+
+      editBtn.textContent = 'Save';
+      editBtn.classList.remove('btn-edit');
+      editBtn.classList.add('btn-save-edit'); // Switch class to handle save action
+    } else if (e.target.classList.contains('btn-save-edit')) {
+      const saveBtn = e.target;
+      const id = saveBtn.getAttribute('data-id');
+      const type = saveBtn.closest('section').id.split('-')[1]; // e.g., 'lessons' or 'exams'
+      const contentDiv = saveBtn.closest('.panel div').querySelector('div:last-child');
+      const newHtml = contentDiv.innerHTML;
+
+      updateSavedContent(type, id, newHtml);
+
+      contentDiv.contentEditable = false;
+      contentDiv.style.outline = 'none';
+      contentDiv.style.padding = '0';
+
+      saveBtn.textContent = 'Edit';
+      saveBtn.classList.remove('btn-save-edit');
+      saveBtn.classList.add('btn-edit');
+    }
+    // --- DELETE LOGIC ---
+    if (e.target.classList.contains('btn-delete')) {
+      const id = e.target.getAttribute('data-id');
+      const type = e.target.getAttribute('data-type');
+      
+      if (confirm(`Are you sure you want to delete this saved ${type.slice(0, -1)}?`)) {
+        const cur = getCurrentUserEmail();
+        if (!cur) return;
+
+        const storageKey = `va_${type}_${cur}`;
+        let savedContent = JSON.parse(localStorage.getItem(storageKey) || '[]');
+        
+        // Filter out the item to be deleted
+        savedContent = savedContent.filter(item => item.id.toString() !== id); // Ensure ID comparison is consistent
+        
+        // Save the updated array back to localStorage
+        localStorage.setItem(storageKey, JSON.stringify(savedContent));
+        
+        // Refresh the view to show the item has been removed
+        const currentSearchTerm = document.getElementById(`searchSaved${type.charAt(0).toUpperCase() + type.slice(1)}`).value;
+        loadSavedContent(type, currentSearchTerm);
+      }
+    }
+  });
+
+  // Helper function to update a specific item in localStorage
+  function updateSavedContent(type, id, newHtml) {
+    const cur = getCurrentUserEmail();
+    if (!cur) return;
+    const storageKey = `va_${type}_${cur}`;
+    let savedContent = JSON.parse(localStorage.getItem(storageKey) || '[]');
+    const itemIndex = savedContent.findIndex(item => item.id.toString() === id);
+
+    if (itemIndex > -1) {
+      savedContent[itemIndex].html = newHtml;
+      localStorage.setItem(storageKey, JSON.stringify(savedContent));
+      alert(`${type.slice(0, -1)} updated successfully.`);
+    }
+  }
+
+  /* ==============
+     AI TUTORING ASSISTANT
+     ============== */
+  const chatDisplay = document.getElementById('chat-display');
+  const tutorInput = document.getElementById('tutorInput');
+  const tutorSendBtn = document.getElementById('tutorSend');
+  const tutorClearBtn = document.getElementById('tutorClear');
+  const tutorTopicInput = document.getElementById('tutorTopic');
+
+  let tutorChatSession; // To hold the Gemini chat session
+  let currentTutorHistory = []; // To hold the history array for saving
+
+  // Function to initialize or reset the chat session
+  function initTutorChatSession() {
+    const currentUser = getCurrentUserEmail();
+    if (!currentUser) return; // Don't initialize if not logged in
+
+    const model = genAI.getGenerativeModel({ model: "gemini-pro" });
+    const storageKey = `va_tutor_history_${currentUser}`;
+    const savedHistory = JSON.parse(localStorage.getItem(storageKey) || 'null');
+
+    const initialSystemPrompt = {
+      role: "user",
+      parts: "You are an AI tutoring assistant. Your goal is to help students understand topics by asking guiding questions, providing explanations, and clarifying concepts, *without directly giving the answer*. Maintain a supportive and encouraging tone. Always encourage critical thinking. If a student asks for a direct answer, guide them to figure it out themselves. Start by asking what topic they'd like to discuss.",
+    };
+    const initialAIResponse = {
+      role: "model",
+      parts: "Hello! I'm your AI tutor. What topic are you working on today, or what question do you have?",
+    };
+
+    // Load history from storage or start fresh
+    currentTutorHistory = savedHistory || [initialSystemPrompt, initialAIResponse];
+
+    // Re-render chat display from history
+    chatDisplay.innerHTML = '';
+    currentTutorHistory.forEach(item => {
+      // Don't display the initial system prompt to the user
+      if (item.parts === initialSystemPrompt.parts) return;
+      displayMessage(item.role === 'user' ? 'user' : 'ai', item.parts, false); // false = don't re-append to history
+    });
+
+    tutorChatSession = model.startChat({ history: currentTutorHistory });
+  }
+
+  // Initialize the chat session when the page loads
+  initTutorChatSession();
+
+  // Function to display messages in the chat interface
+  function displayMessage(sender, message, addToHistory = true) {
+    const messageElement = document.createElement('div');
+    messageElement.classList.add('chat-message');
+    if (sender === 'user') {
+      messageElement.innerHTML = `<p style="text-align:right; color:var(--accent);">${message}</p>`;
+      if (addToHistory) currentTutorHistory.push({ role: 'user', parts: message });
+    } else {
+      messageElement.innerHTML = `<p style="text-align:left; color:var(--gold);">${mdToHtml(message)}</p>`;
+      if (addToHistory) currentTutorHistory.push({ role: 'model', parts: message });
+    }
+    chatDisplay.appendChild(messageElement);
+    chatDisplay.scrollTop = chatDisplay.scrollHeight; // Auto-scroll to bottom
+  }
+
+  // Function to send a message to the AI tutor
+  async function sendTutorMessage() {
+    const userQuestion = tutorInput.value.trim();
+    const currentTopic = tutorTopicInput.value.trim();
+
+    if (userQuestion === '') return;
+
+    displayMessage('user', userQuestion, true);
+    tutorInput.value = ''; // Clear input field
+    tutorSendBtn.disabled = true; // Disable button while AI is thinking
+
+    try {
+      let fullPrompt = userQuestion;
+      if (currentTopic) {
+        fullPrompt = `Regarding the topic of "${currentTopic}", the student asks: "${userQuestion}"`;
+      }
+
+      const result = await tutorChatSession.sendMessage(fullPrompt);
+      const responseText = await result.response.text();
+      displayMessage('ai', responseText, true);
+
+      // Save the updated history to localStorage
+      const currentUser = getCurrentUserEmail();
+      if (currentUser) {
+        localStorage.setItem(`va_tutor_history_${currentUser}`, JSON.stringify(currentTutorHistory));
+      }
+    } catch (error) {
+      console.error("AI Tutoring Error:", error);
+      displayMessage('ai', "I'm sorry, I encountered an error. Please try again later.", false);
+    } finally {
+      tutorSendBtn.disabled = false; // Re-enable button
+    }
+  }
+
+  tutorSendBtn.addEventListener('click', sendTutorMessage);
+  tutorInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') {
+      sendTutorMessage();
+    }
+  });
+
+
+  tutorClearBtn.addEventListener('click', () => {
+    if (confirm('Are you sure you want to clear the chat history? This cannot be undone.')) {
+      const currentUser = getCurrentUserEmail();
+      if (currentUser) {
+        localStorage.removeItem(`va_tutor_history_${currentUser}`);
+      }
+      // Re-initialize the chat session to its default state
+      initTutorChatSession();
+    }
+  });
+
+  tutorClearBtn.addEventListener('click', () => {
+    if (confirm('Are you sure you want to clear the chat history? This cannot be undone.')) {
+      const currentUser = getCurrentUserEmail();
+      if (currentUser) {
+        localStorage.removeItem(`va_tutor_history_${currentUser}`);
+      }
+      // Re-initialize the chat session to its default state
+      initTutorChatSession();
+    }
+  });
+
+  // expose functions to dev console if needed
+  window.VA = {
+    getUsers: getUsers,
+    current: getCurrentUserEmail,
+    signout: ()=>{ localStorage.removeItem('va_current'); showSection('login'); }
+  };
+
+</script>
+</body>
+</html>
